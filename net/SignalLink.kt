@@ -56,22 +56,27 @@ class SignalLink private constructor(
     }
 
     companion object {
-        fun serve(
+        suspend fun accept(
             server: ServerSocket,
             scope: CoroutineScope,
             onFrame: (String) -> Unit,
             onClosed: (String?) -> Unit
-        ): Pair<SignalLink, Job> {
-            lateinit var link: SignalLink
-            val job = scope.launch(Dispatchers.IO) {
-                val socket = server.accept()
-                link = SignalLink(socket, scope, onFrame, onClosed)
-            }
-            // Caller reads .first after awaiting accept via job join if needed.
-            return Pair(LazyLinkProxy, job)
+        ): SignalLink = withContext(Dispatchers.IO) {
+            val socket = server.accept()
+            SignalLink(socket, scope, onFrame, onClosed)
+        }
+
+        suspend fun connect(
+            host: String,
+            port: Int,
+            scope: CoroutineScope,
+            onFrame: (String) -> Unit,
+            onClosed: (String?) -> Unit
+        ): SignalLink = withContext(Dispatchers.IO) {
+            val socket = Socket()
+            socket.connect(InetSocketAddress(host, port), 4000)
+            socket.tcpNoDelay = true
+            SignalLink(socket, scope, onFrame, onClosed)
         }
     }
 }
-
-internal val LazyLinkProxy: SignalLink
-    get() = error("use SignalLink.accept instead")
