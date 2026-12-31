@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">relay</string>
+    <string name="a11y_label">relay remote input</string>
+    <string name="a11y_desc">Lets a paired phone inject taps and swipes into this device.</string>
+</resources>
