@@ -1,0 +1,2 @@
+-keep class org.webrtc.** { *; }
+-keepclassmembers class dev.venice.relay.** { *; }
